@@ -20,7 +20,7 @@ auth.onAuthStateChanged(u=>{
   $('list').textContent='';if(q.empty)$('list').textContent='Belum ada pesanan.';
   q.forEach(d=>{
    const o=d.data(),box=el('div','','o');
-   box.append(el('b',(o.status==='selesai'?'✅ ':'⏳ ')+o.kode),el('div',o.nama+' | '+o.wa+'\n'+o.item+'\nTotal: Rp'+Number(o.total).toLocaleString('id-ID')));
+   box.append(el('b',(o.status==='selesai'?'✅ ':'⏳ ')+o.kode),el('div',o.nama+'\n'+o.item+'\nTotal: Rp'+Number(o.total).toLocaleString('id-ID')));
    const t=el('textarea');t.rows=4;t.placeholder='Email akun, kata sandi, masa aktif, catatan';t.value=draft[d.id]??o.akun??'';t.oninput=()=>draft[d.id]=t.value;
    const kirim=el('button',o.status==='selesai'?'Perbarui info akun':'Selesai, kirim ke pembeli');
    kirim.onclick=()=>{if(!t.value.trim()){$('msg').textContent='Isi informasi akun dulu.';t.focus();return}
