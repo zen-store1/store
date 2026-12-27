@@ -20,14 +20,23 @@ auth.onAuthStateChanged(u=>{
   $('list').textContent='';if(q.empty)$('list').textContent='Belum ada pesanan.';
   q.forEach(d=>{
    const o=d.data(),box=el('div','','o');
-   box.append(el('b',(o.status==='selesai'?'✅ ':'⏳ ')+o.kode),el('div',o.nama+'\n'+o.item+'\nTotal: Rp'+Number(o.total).toLocaleString('id-ID')));
-   const t=el('textarea');t.rows=4;t.placeholder='Email akun, kata sandi, masa aktif, catatan';t.value=draft[d.id]??o.akun??'';t.oninput=()=>draft[d.id]=t.value;
-   const kirim=el('button',o.status==='selesai'?'Perbarui info akun':'Selesai, kirim ke pembeli');
-   kirim.onclick=()=>{if(!t.value.trim()){$('msg').textContent='Isi informasi akun dulu.';t.focus();return}
-    kirim.disabled=true;orders.doc(d.id).update({status:'selesai',akun:t.value.trim()}).then(()=>delete draft[d.id]).catch(()=>{kirim.disabled=false;kirim.textContent='Gagal, coba lagi'})};
+   const lewat=o.status==='menunggu'&&o.dibuat&&o.dibuat.toMillis&&Date.now()-o.dibuat.toMillis()>=600000;
+   const st=lewat?'batal':o.status;
+   const label={menunggu:'⏳ Menunggu pembayaran',dicek:'🔔 CEK MUTASI: pembeli sudah konfirmasi',dibayar:'💰 Dibayar, kirim akunnya',pending:'⏳ Pending',selesai:'✅ Selesai',batal:'❌ Batal'};
+   box.append(el('b',o.kode+' | '+label[st]),el('div',o.nama+'\n'+o.item+'\nTotal: Rp'+Number(o.total).toLocaleString('id-ID')));
+   const ubah=(teks,data,cls)=>{const b=el('button',teks,cls);b.onclick=()=>{b.disabled=true;orders.doc(d.id).update(data).catch(()=>{b.disabled=false;b.textContent='Gagal, coba lagi'})};box.append(b)};
+   if(st==='menunggu'||st==='dicek'||st==='batal')ubah('Uang sudah masuk',{status:'dibayar'});
+   if(st==='dicek')ubah('Uang tidak ada, batalkan',{status:'batal'},'del');
+   if(st==='dibayar'||st==='selesai'||st==='pending'){
+    const t=el('textarea');t.rows=4;t.placeholder='Email akun, kata sandi, masa aktif, catatan';t.value=draft[d.id]??o.akun??'';t.oninput=()=>draft[d.id]=t.value;
+    const kirim=el('button',st==='selesai'?'Perbarui info akun':'Selesai, kirim ke pembeli');
+    kirim.onclick=()=>{if(!t.value.trim()){$('msg').textContent='Isi informasi akun dulu.';t.focus();return}
+     kirim.disabled=true;orders.doc(d.id).update({status:'selesai',akun:t.value.trim()}).then(()=>delete draft[d.id]).catch(()=>{kirim.disabled=false;kirim.textContent='Gagal, coba lagi'})};
+    box.append(t,kirim);
+   }
    const hapus=el('button','Hapus pesanan','del');let yakin=false;
    hapus.onclick=()=>{if(!yakin){yakin=true;hapus.textContent='Ketuk lagi untuk menghapus';return}orders.doc(d.id).delete()};
-   box.append(t,kirim,hapus);$('list').append(box);
+   box.append(hapus);$('list').append(box);
   });
  },()=>$('msg').textContent='Tidak punya akses. Periksa email di aturan Firestore.');
 });

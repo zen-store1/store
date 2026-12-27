@@ -63,6 +63,8 @@ header{height:auto;flex-wrap:wrap;padding:12px 0;gap:10px}
 .jasalogo{position:relative;z-index:1;width:112px;height:112px}.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#e7f8dc;border-radius:14px;padding:12px;margin:8px 0;font-size:14px}
 @media(max-width:560px){.jasalogo{width:76px;height:76px}}
 .badge{display:inline-block;background:#fff0c2;color:#6b4e00;border-radius:999px;padding:8px 18px;font-weight:800}.badge.done{background:#d9f5df;color:#12652b}.cekbtn{position:fixed;left:16px;bottom:16px;z-index:5;background:var(--blue);color:#fff;border-radius:999px;padding:11px 16px;font-weight:700}.cekbtn[hidden]{display:none}
+.steps{display:flex;gap:8px;margin-top:12px}.steps span{flex:1;text-align:center;border-radius:999px;padding:8px;background:#eef0f6;color:#5a6177;font-weight:700;font-size:13px}.steps .on{background:var(--blue);color:#fff}.backbtn{background:none;color:var(--blue);font-weight:700;padding:12px 0}#orderForm[hidden],#confirmPay[hidden],.backbtn[hidden]{display:none}
+#stPay[hidden],#stWa[hidden]{display:none}#stQr{display:block;width:min(100%,260px);margin:10px auto}
 </style>
 </head>
 <body>
@@ -97,17 +99,8 @@ header{height:auto;flex-wrap:wrap;padding:12px 0;gap:10px}
 <section class="benefits" id="about"><div class="benefit"><i>⚡</i><div><b>Produk Digital</b><small>Pilihan aplikasi premium</small></div></div><div class="benefit"><i>🛡</i><div><b>Transaksi Jelas</b><small>Detail paket dikonfirmasi</small></div></div><div class="benefit"><i>☏</i><div><b>Bantuan Pelanggan</b><small>Dukungan pemesanan</small></div></div><div class="benefit"><i>✓</i><div><b>Jalur Resmi</b><small>Ikuti ketentuan penyedia</small></div></div></section>
 <footer>© 2026 zen store. Premium digital apps. Ketersediaan dan aktivasi mengikuti ketentuan resmi masing-masing layanan.</footer>
 </div>
-<div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle" onclick="if(event.target===this)closeOrder()"><div class="modalbox"><div class="modalhead"><h2 id="orderTitle">Pembayaran</h2><button class="close" onclick="closeOrder()" aria-label="Tutup">×</button></div><p class="hint">Pilih paket, scan QR, lalu konfirmasi ke WhatsApp Zen Store.</p><div class="note" role="note"><b>Catatan sebelum membeli</b>Premium aplikasi yang dijual bersifat private account, bukan sharing account.</div><div class="orderlist" id="orderList"></div><div class="paypanel" id="payPanel" hidden>
-<b>Scan untuk membayar ke admin Zen Store</b>
-<div class="total" id="payTotal"></div>
-<p class="hint" id="payNote"></p>
-<img id="qrImg" alt="Kode QR pembayaran admin Zen Store">
-<p class="hint" id="qrError" hidden>Kode QR belum tersedia. Silakan hubungi admin lewat WhatsApp.</p>
-<a class="qrlink" id="qrSave" download="qris-zenstore.png">Simpan gambar QR</a>
-<p class="hint">Pastikan nama penerima di aplikasi pembayaran sudah benar. Setelah membayar, isi data di bawah, kirim konfirmasi, lalu lampirkan screenshot bukti bayar di chat WhatsApp.</p>
-</div>
-<form id="orderForm"><label class="field"><span>Nama pemesan</span><input id="customerName" required placeholder="Nama kamu"></label><label class="field" id="emailField" hidden><span>Email akun yang ingin di-premium-kan</span><input id="customerEmail" type="email" placeholder="emailkamu@gmail.com"></label><p class="hint" id="emailHint" hidden>Cukup email saja, jangan pernah kirim kata sandi.</p><label class="field"><span>Catatan (opsional)</span><textarea id="notes" rows="2" placeholder="Contoh: ingin tanya harga atau jenis akun"></textarea></label><p class="hint">Harga, ketersediaan, dan cara aktivasi mengikuti konfirmasi admin. Pembayaran bisa lewat kode QR.</p></form>
-<button class="sendorder" id="confirmPay" type="button" onclick="confirmPayment()">Saya sudah bayar, konfirmasi ke admin</button>
+<div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle" onclick="if(event.target===this)closeOrder()"><div class="modalbox"><div class="modalhead"><h2 id="orderTitle">Pembayaran</h2><button class="close" onclick="closeOrder()" aria-label="Tutup">×</button></div><p class="hint">Pilih paket, isi data, lalu bayar dalam 10 menit.</p><div class="note" role="note"><b>Catatan sebelum membeli</b>Premium aplikasi yang dijual bersifat private account, bukan sharing account.</div><div class="orderlist" id="orderList"></div><form id="orderForm"><label class="field"><span>Nama pemesan</span><input id="customerName" required placeholder="Nama kamu"></label><label class="field" id="emailField" hidden><span>Email akun yang ingin di-premium-kan</span><input id="customerEmail" type="email" placeholder="emailkamu@gmail.com"></label><p class="hint" id="emailHint" hidden>Cukup email saja, jangan pernah kirim kata sandi.</p><label class="field"><span>Catatan (opsional)</span><textarea id="notes" rows="2" placeholder="Contoh: ingin tanya harga atau jenis akun"></textarea></label><p class="hint">Harga, ketersediaan, dan cara aktivasi mengikuti konfirmasi admin. QR tampil setelah menekan Lanjut bayar.</p></form>
+<button class="sendorder" id="confirmPay" type="button" onclick="confirmPayment()">Lanjut bayar</button>
 </div></div>
 <div class="modal" id="jasaModal" role="dialog" aria-modal="true" aria-labelledby="jasaTitle"><div class="modalbox"><div class="modalhead"><h2 id="jasaTitle">Pesan jasa edit</h2><button class="close" type="button" id="jasaClose" aria-label="Tutup">×</button></div>
 <p class="hint">Harga sesuai tingkat kesulitan. Admin akan memberi harga setelah membaca detailnya.</p>
@@ -120,7 +113,8 @@ header{height:auto;flex-wrap:wrap;padding:12px 0;gap:10px}
 <div class="modalhead"><h2>Status pesanan</h2><button class="close" type="button" onclick="document.getElementById('statusModal').classList.remove('open')" aria-label="Tutup">×</button></div>
 <p>Nomor pesanan<br><b class="total" id="stKode"></b></p><div class="badge" id="stBadge"></div><p class="hint" id="stInfo"></p>
 <div class="preview" id="stAkun" hidden style="text-align:left"></div>
-<button class="sendorder" type="button" id="stWa">Beri tahu admin via WhatsApp</button></div></div>
+<div id="stPay" hidden><div class="total" id="stTotal"></div><p>Sisa waktu <b id="stTimer"></b></p><img id="stQr" alt="QRIS Zen Store"><a class="qrlink" id="stSave" download="qris-zenstore.png">Simpan gambar QR</a><p class="hint">Ketik nominal di atas persis. Setelah membayar, tekan konfirmasi sebelum waktu habis.</p></div>
+<button class="sendorder" type="button" id="stWa">Konfirmasi ke admin</button></div></div>
 <button class="cekbtn" id="cekBtn" type="button" hidden>Cek pesanan saya</button>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -144,26 +138,11 @@ const PERLU_EMAIL=['Canva Pro','Alight Motion Premium','YouTube Premium'];
 function cekEmail(){const perlu=cart.some(i=>PERLU_EMAIL.includes(i.name)),f=document.getElementById('customerEmail');document.getElementById('emailField').hidden=document.getElementById('emailHint').hidden=!perlu;f.required=perlu}
 function emailAkun(n){return PERLU_EMAIL.includes(n)?' | Email: '+document.getElementById('customerEmail').value.trim():''}
 function daftar(){return cart.map((i,k)=>`${k+1}. ${i.name} (${i.paket}) - ${rupiah(HARGA[i.name][i.paket])}${emailAkun(i.name)}`)}
-function setPaket(k,v){cart[k].paket=v;hidePayment();showCart()}
-function hidePayment(){document.getElementById('payPanel').hidden=true}
-function showPayment(){
- if(!cart.length){notify('Keranjang masih kosong');return}
- orderId=orderId||'ZS-'+Date.now().toString(36).toUpperCase();
- const total=getTotal(),img=document.getElementById('qrImg'),err=document.getElementById('qrError'),save=document.getElementById('qrSave'),ok=document.getElementById('confirmPay');
- document.getElementById('payTotal').textContent=rupiah(total);
- document.getElementById('payNote').textContent='Kode pesanan '+orderId+'. Ketik nominal di atas persis saat membayar. Nama penerima: ZEN STORE.';
- img.hidden=save.hidden=true;err.hidden=true;ok.disabled=true;
- img.onload=()=>{img.hidden=save.hidden=false;ok.disabled=false};
- img.onerror=()=>{err.hidden=false};
- img.removeAttribute('src');img.src=ADMIN_QR;save.href=ADMIN_QR;
- const p=document.getElementById('payPanel');p.hidden=false;
-}
-function confirmPayment(){
- if(!document.getElementById('orderForm').reportValidity())return;
- const v=id=>document.getElementById(id).value.trim(),total=getTotal(),notes=v('notes');
- const lines=['Halo Zen Store, saya sudah membayar lewat QR.','','Kode pesanan: '+orderId,'Nama: '+v('customerName'),'Total: '+rupiah(total),'','Daftar aplikasi:',...daftar(),...(notes?['','Catatan: '+notes]:[]),'','Bukti pembayaran saya lampirkan setelah pesan ini.'];
- window.location.href='https://wa.me/'+ADMIN_WA+'?text='+encodeURIComponent(lines.join('\n'));
-}
+function setPaket(k,v){cart[k].paket=v;showCart()}
+
+
+
+function confirmPayment(){notify('Koneksi bermasalah. Muat ulang halaman lalu coba lagi.')}
 document.querySelectorAll('.card:not(.jasa)').forEach(c=>{const list=Object.entries(HARGA[c.dataset.name]),price=c.querySelector('.price'),btn=c.querySelector('.add');
  if(list.length){c.style.cursor='pointer';c.addEventListener('click',e=>{if(e.target.closest('button'))return;if(list.length>1){notify('Pilih paket 1 bulan atau 3-4 bulan');return}addCart(c.dataset.name)})}
  if(!list.length){c.addEventListener('click',()=>notify(c.dataset.name+' sedang kosong'));price.textContent='Stok kosong';btn.textContent='Kosong';btn.disabled=true;btn.classList.add('soldout');return}
@@ -171,8 +150,8 @@ document.querySelectorAll('.card:not(.jasa)').forEach(c=>{const list=Object.entr
  price.textContent=list.map(([p,h])=>rupiah(h)+' / '+p).join('\n')});
 let cart=[];
 function notify(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
-function addCart(n,pilih){const paket=pilih||Object.keys(HARGA[n])[0];if(!paket){notify(n+' sedang kosong');return}cart=[{name:n,paket}];orderId='';hidePayment();document.getElementById('count').textContent=cart.length;showCart()}
-function showCart(){hidePayment();if(!cart.length){notify('Keranjang masih kosong');return}document.getElementById('orderList').innerHTML=cart.map((it,i)=>`<div class="orderitem"><span>${i+1}. ${escapeHtml(it.name)}</span><div class="opts">${Object.entries(HARGA[it.name]).map(([p,h])=>`<button type="button" class="opt${p===it.paket?' on':''}" aria-pressed="${p===it.paket}" onclick="setPaket(${i},'${p}')">${p}<b>${rupiah(h)}</b></button>`).join('')}</div><button type="button" onclick="removeItem(${i})" aria-label="Hapus item">✕</button></div>`).join('')+`<div class="orderitem"><b>Total</b><b>${rupiah(getTotal())}</b></div>`;document.getElementById('orderModal').classList.add('open');cekEmail();showPayment();document.querySelector('.modalbox').scrollTop=0}
+function addCart(n,pilih){const paket=pilih||Object.keys(HARGA[n])[0];if(!paket){notify(n+' sedang kosong');return}cart=[{name:n,paket}];orderId='';document.getElementById('count').textContent=cart.length;showCart()}
+function showCart(){if(!cart.length){notify('Keranjang masih kosong');return}document.getElementById('orderList').innerHTML=cart.map((it,i)=>`<div class="orderitem"><span>${i+1}. ${escapeHtml(it.name)}</span><div class="opts">${Object.entries(HARGA[it.name]).map(([p,h])=>`<button type="button" class="opt${p===it.paket?' on':''}" aria-pressed="${p===it.paket}" onclick="setPaket(${i},'${p}')">${p}<b>${rupiah(h)}</b></button>`).join('')}</div><button type="button" onclick="removeItem(${i})" aria-label="Hapus item">✕</button></div>`).join('')+`<div class="orderitem"><b>Total</b><b>${rupiah(getTotal())}</b></div>`;document.getElementById('orderModal').classList.add('open');cekEmail();document.querySelector('.modalbox').scrollTop=0}
 function removeItem(i){cart.splice(i,1);document.getElementById('count').textContent=cart.length;if(!cart.length){closeOrder();notify('Keranjang dikosongkan')}else showCart()}
 function closeOrder(){document.getElementById('orderModal').classList.remove('open')}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -198,44 +177,60 @@ document.getElementById('jasaForm').addEventListener('submit',e=>{e.preventDefau
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-if(!window.firebase||!window.FIREBASE_CONFIG||FIREBASE_CONFIG.apiKey.startsWith('ISI'))return; // belum diatur: tetap pakai WhatsApp
+if(!window.firebase||!window.FIREBASE_CONFIG)return;
 firebase.initializeApp(FIREBASE_CONFIG);
 const orders=firebase.firestore().collection('orders');
-const KEY='zenstore_order';let stop=null,sending=false;
-const baca=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
+const KEY='zenstore_order',LIMIT=10*60*1000;let stop=null,tick=null,sending=false;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const acak=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>b.toString(16).padStart(2,'0')).join('');
+const wa=t=>{location.href='https://wa.me/'+ADMIN_WA+'?text='+encodeURIComponent(t)};
+function tampil(id,o){
+ clearInterval(tick);
+ const mulai=+get(KEY+id)||(o.dibuat&&o.dibuat.toMillis?o.dibuat.toMillis():Date.now());
+ let st=o.status;if(st==='menunggu'&&Date.now()>=mulai+LIMIT)st='batal';
+ const label={menunggu:'⏳ Menunggu pembayaran',dicek:'🔎 Admin sedang mengecek pembayaran',dibayar:'✅ Pembayaran diterima',selesai:'✅ Selesai',batal:'❌ Pesanan batal'};
+ const info={menunggu:'Scan QR dan bayar sebelum waktu habis.',dicek:'Halaman ini berubah otomatis setelah admin memeriksa.',dibayar:'Admin sedang menyiapkan akun premium kamu.',selesai:'Informasi akun premium kamu. Jangan bagikan ke orang lain.',batal:'Waktu habis atau pembayaran tidak ditemukan. Jangan bayar pesanan ini. Kalau uang sudah terpotong, hubungi admin.'};
+ $('stKode').textContent=o.kode;$('stBadge').textContent=label[st];$('stBadge').className='badge'+(st==='dibayar'||st==='selesai'?' done':'');
+ $('stInfo').textContent=info[st];
+ $('stAkun').hidden=st!=='selesai';$('stAkun').textContent=st==='selesai'?o.akun:'';
+ $('stPay').hidden=st!=='menunggu';
+ const b=$('stWa');b.hidden=st==='selesai';b.disabled=false;
+ b.textContent=st==='menunggu'?'Konfirmasi ke admin':'Chat admin via WhatsApp';
+ const pesan='Halo admin, saya sudah membayar.\nNomor pesanan: '+o.kode+'\nTotal: '+rupiah(o.total)+'\nBukti bayar saya lampirkan.';
+ b.onclick=async()=>{
+  if(st!=='menunggu'){wa(st==='batal'?'Halo admin, mohon cek pesanan batal '+o.kode+'.':pesan);return}
+  b.disabled=true;
+  try{await orders.doc(id).update({status:'dicek'});wa(pesan)}catch(e){b.disabled=false;notify('Gagal mengirim konfirmasi. Coba lagi.')}
+ };
+ if(st==='menunggu'){
+  $('stTotal').textContent=rupiah(o.total);$('stQr').src=ADMIN_QR;$('stSave').href=ADMIN_QR;
+  const jam=()=>{const sisa=mulai+LIMIT-Date.now();if(sisa<=0){tampil(id,o);return}const d=Math.ceil(sisa/1000);$('stTimer').textContent=Math.floor(d/60)+':'+String(d%60).padStart(2,'0')};
+  jam();tick=setInterval(jam,1000);
+ }else{$('stQr').removeAttribute('src');$('stSave').removeAttribute('href')}
+}
 function pantau(id){
- if(stop)stop();
- $('stKode').textContent='...';$('stBadge').textContent='Memuat';$('stInfo').textContent='';$('stAkun').hidden=true;$('stWa').hidden=true;
+ if(stop)stop();clearInterval(tick);
+ $('stKode').textContent='...';$('stBadge').textContent='Memuat';$('stInfo').textContent='';$('stAkun').hidden=$('stPay').hidden=$('stWa').hidden=true;
  $('statusModal').classList.add('open');
- stop=orders.doc(id).onSnapshot(d=>{
-  if(!d.exists){$('stBadge').textContent='Pesanan tidak ditemukan';return}
-  const o=d.data(),done=o.status==='selesai';
-  $('stKode').textContent=o.kode;
-  $('stBadge').textContent=done?'✅ Selesai':'⏳ Pending';$('stBadge').className='badge'+(done?' done':'');
-  $('stInfo').textContent=done?'Informasi akun premium kamu. Jangan bagikan ke orang lain.':'Menunggu admin memeriksa pembayaran dan menyiapkan akun. Halaman ini berubah otomatis.';
-  $('stAkun').hidden=!done;$('stAkun').textContent=done?o.akun:'';
-  $('stWa').hidden=done;
-  $('stWa').onclick=()=>{location.href='https://wa.me/'+ADMIN_WA+'?text='+encodeURIComponent('Halo admin, saya sudah membayar. Nomor pesanan: '+o.kode+'. Bukti bayar saya lampirkan.')};
- },()=>{$('stBadge').textContent='Gagal memuat. Periksa koneksi.'});
+ stop=orders.doc(id).onSnapshot(d=>{if(d.exists)tampil(id,d.data());else $('stBadge').textContent='Pesanan tidak ditemukan'},()=>{$('stBadge').textContent='Gagal memuat. Periksa koneksi.'});
 }
 window.confirmPayment=async()=>{
  if(sending||!cart.length||!$('orderForm').reportValidity())return;
  sending=true;$('confirmPay').disabled=true;
  const id=acak();
  try{
-  await orders.doc(id).set({kode:orderId,nama:$('customerName').value.trim(),item:daftar().join('\n'),total:getTotal(),status:'pending',dibuat:firebase.firestore.FieldValue.serverTimestamp()});
-  try{localStorage.setItem(KEY,id)}catch(e){}
-  history.replaceState(null,'','#pesanan='+id);
-  cart=[];orderId='';document.getElementById('count').textContent=0;
-  $('orderModal').classList.remove('open');$('cekBtn').hidden=false;pantau(id);
- }catch(e){notify('Pesanan gagal dikirim. Coba lagi.')}
+  put(KEY+id,Date.now());
+  await orders.doc(id).set({kode:'ZS-'+Date.now().toString(36).toUpperCase(),nama:$('customerName').value.trim(),item:daftar().join('\n'),total:getTotal(),status:'menunggu',dibuat:firebase.firestore.FieldValue.serverTimestamp()});
+  put(KEY,id);history.replaceState(null,'','#pesanan='+id);
+  cart=[];$('orderModal').classList.remove('open');$('cekBtn').hidden=false;pantau(id);
+ }catch(e){notify('Pesanan gagal dibuat. Coba lagi.')}
  sending=false;$('confirmPay').disabled=false;
 };
-const lama=(location.hash.match(/^#pesanan=([0-9a-f]{40})$/)||[])[1]||baca();
-if(lama){$('cekBtn').hidden=false;$('cekBtn').onclick=()=>pantau(lama)}
-$('cekBtn').onclick=()=>{const id=baca()||lama;if(id)pantau(id)};
-if(location.hash.startsWith('#pesanan=')&&lama)pantau(lama);
+const hash=(location.hash.match(/^#pesanan=([0-9a-f]{40})$/)||[])[1];
+if(hash||get(KEY))$('cekBtn').hidden=false;
+$('cekBtn').onclick=()=>{const id=get(KEY)||hash;if(id)pantau(id)};
+if(hash)pantau(hash);
 })();
 </script>
 </body></html>
